@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f7f3ea">
-<title>Esposizione · Nikon Z6 III</title>
+<title>Guida Nikon Z6 III · Live Meter</title>
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <style>
 :root {
   color-scheme: light;
@@ -93,24 +94,16 @@ input { min-height: 44px; }
 #gym-list button { margin: 6px 6px 0 0; }
 #remember-preset { padding: 5px 9px; }
 
-/* Esposimetro V2 */
-.meter-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px }
-.meter-grid label { min-width:0 }
-.meter-buttons { display:flex;flex-wrap:wrap;gap:8px;margin-top:10px }
-.meter-buttons button { flex:1; padding:8px }
-.meter-preview { max-width:100%;max-height:240px;object-fit:contain;display:none;margin:9px auto;border-radius:9px }
-#meter-equivalents { width:100%;font-size:.84rem;border-collapse:collapse;margin-top:8px }
-#meter-equivalents th,#meter-equivalents td { padding:7px 4px;border-bottom:1px solid #ddd;text-align:left }
-#meter-value { font-size:1.25rem;font-weight:800 }
-#meter-status { margin-top:9px }
-.meter-camera-button { display:flex;align-items:center;justify-content:center;cursor:pointer;min-height:44px;flex:1;padding:8px;border:1.5px solid var(--ink);border-radius:8px;background:#fbfaf7;font-weight:750;text-align:center; }
+.guide-links { margin-left:auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 11px;font-size:.81rem }
+.guide-links a { color:var(--ink);padding:7px 0;text-underline-offset:3px }
 </style>
 </head>
 <body>
 <main>
 <header>
 <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="24" cy="24" r="21"/><path d="m16 5 17 15M36 7l-5 22M45 24l-21 8M35 42 16 28M14 42l4-23M3 22l22-8"/></svg>
-<div><h1>Esposizione</h1><p>Nikon Z6 III · 24–120 mm f/4 S</p></div>
+<div><h1>Guida Nikon</h1><p>Z6 III · 24–120 mm f/4 S</p></div>
+<nav class="guide-links" aria-label="Nikon Live Meter"><a href="./index.html#live">Live</a><a href="./pratica/">Pratica</a></nav>
 </header>
 <section class="panel technique-filters" aria-label="Cerca e preferiti">
 <label>Cerca ricette e tecniche<input id="library-search" type="search" placeholder="Es. mosso, ritratto, ISO"></label>
@@ -123,7 +116,6 @@ input { min-height: 44px; }
 <button type="button" id="show-techniques" aria-pressed="false" aria-controls="techniques">Tecniche</button>
 <button type="button" id="show-presets" aria-pressed="false" aria-controls="presets">U1 · U2 · U3</button>
 <button type="button" id="show-calculator" aria-pressed="false" aria-controls="calculator-view">Calcola da lettura</button>
-<button type="button" id="show-meter" aria-pressed="false" aria-controls="meter-view">Esposimetro V2</button>
 </nav>
 <section id="recipes" aria-label="Ricette fotografiche">
 <div class="panel">
@@ -208,49 +200,6 @@ input { min-height: 44px; }
 <button id="remember-preset" type="button">Segna come salvato</button>
 <p class="hint">Premi il pulsante dopo aver salvato sulla Nikon. Il promemoria viene aggiornato a mano.</p>
 <p class="hint">Il salvataggio sostituisce le impostazioni già presenti nella posizione scelta.</p>
-</section>
-</section>
-
-<section id="meter-view" aria-label="Esposimetro fotografico V2" hidden>
-<section class="panel technique-card">
-<h2>Esposimetro · EV stimato</h2>
-<p class="hint">Seleziona la luminosità della scena: la stima EV100 è indicativa, non una lettura diretta del sensore dell’iPhone.</p>
-<div class="meter-grid" style="margin-top:12px">
-<label>Tipo di scena<select id="meter-scene">
-<option value="16">Neve o spiaggia al sole (EV 16)</option>
-<option value="15" selected>Sole pieno (EV 15)</option>
-<option value="14">Sole velato (EV 14)</option>
-<option value="13">Nuvoloso luminoso (EV 13)</option>
-<option value="12">Cielo coperto (EV 12)</option>
-<option value="11">Ombra esterna (EV 11)</option>
-<option value="9">Interno luminoso (EV 9)</option>
-<option value="7">Interno normale (EV 7)</option>
-<option value="6">Palestra / basket indoor (EV 6)</option>
-<option value="5">Interno poco illuminato (EV 5)</option>
-<option value="3">Strada illuminata di notte (EV 3)</option>
-<option value="0">Paesaggio notturno (EV 0)</option>
-<option value="-3">Scena molto buia (EV −3)</option>
-</select></label>
-<label>EV100 personalizzato<select id="meter-ev-adjust"><option value="0">Scena selezionata</option><option value="-2">−2 EV</option><option value="-1">−1 EV</option><option value="-0.3333333">−1/3 EV</option><option value="0.3333333">+1/3 EV</option><option value="1">+1 EV</option><option value="2">+2 EV</option></select></label>
-<label>ISO Nikon<select id="meter-iso"></select></label>
-<label>Diaframma Nikon<select id="meter-aperture"></select></label>
-<label>Compensazione<select id="meter-comp"></select></label>
-<label>Priorità di scatto<select id="meter-priority"><option value="normal">Esposizione corretta</option><option value="fast">Movimento rapido (1/800 s)</option><option value="night">Treppiede / notte</option></select></label>
-</div>
-</section>
-<section class="result technique-card" aria-live="polite">
-<h2>Valori per Nikon Z6 III</h2>
-<p id="meter-value" style="margin-top:8px"></p>
-<dl class="three"><div><dt>Tempo</dt><dd id="meter-time"></dd></div><div><dt>Diaframma</dt><dd id="meter-f"></dd></div><div><dt>ISO</dt><dd id="meter-out-iso"></dd></div></dl>
-<p id="meter-caution" class="hint" style="color:#fff;margin-top:9px"></p>
-</section>
-<section class="panel technique-card">
-<h2>Esposizioni equivalenti</h2>
-<p class="hint">Variando il diaframma, a parità di ISO e luminosità stimata.</p>
-<table id="meter-equivalents"><thead><tr><th>Diaframma</th><th>Tempo vicino</th><th>ISO</th></tr></thead><tbody id="meter-equiv-body"></tbody></table>
-<div class="meter-buttons"><button id="meter-copy" type="button">Copia impostazioni</button><label for="meter-camera-input" id="meter-photo" class="meter-camera-button">Scatta foto di riferimento</label><input id="meter-camera-input" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden" aria-label="Apri fotocamera iPhone"></div>
-<img id="meter-preview" class="meter-preview" alt="Fotografia di riferimento scattata con l'iPhone">
-<p id="meter-status" class="hint" role="status">La foto è solo un riferimento visivo. L'esposizione automatica dell'iPhone impedisce di ricavare da soli pixel un valore EV100 affidabile.</p>
 </section>
 </section>
 
@@ -537,8 +486,7 @@ const views = {
   recipes: ['show-recipes', 'recipes'],
   techniques: ['show-techniques', 'techniques'],
   presets: ['show-presets', 'presets'],
-  calculator: ['show-calculator', 'calculator-view'],
-  meter: ['show-meter', 'meter-view']
+  calculator: ['show-calculator', 'calculator-view']
 };
 for (const [name, [buttonId]] of Object.entries(views)) {
   element(buttonId).addEventListener('click', () => {
@@ -1018,94 +966,6 @@ window.restorePersonalState = data => {
 window.restorePersonalState();
 renderQuickShot();
 
-
-// --- ESPOSIMETRO V2: scene stimate, equivalenze, foto di riferimento ---
-(() => {
-  const id = key => document.getElementById(key);
-  const isoOptions = [100,200,400,800,1600,3200,6400,12800,25600,51200];
-  const fOptions = [4,5.6,8,11,16,22]; // obiettivo Nikon Z 24-120 f/4 S
-  const times = [30,25,20,15,10,8,6,5,4,3,2.5,2,1.6,1.3,1,0.8,0.6,0.5,0.4,1/3,1/4,1/5,1/6,1/8,1/10,1/13,1/15,1/20,1/25,1/30,1/40,1/50,1/60,1/80,1/100,1/125,1/160,1/200,1/250,1/320,1/400,1/500,1/640,1/800,1/1000,1/1250,1/1600,1/2000,1/2500,1/3200,1/4000,1/5000,1/6400,1/8000];
-  function fill(key, array, selected, label) {
-    const select=id(key);
-    array.forEach(value => select.add(new Option(label(value),String(value))));
-    select.value=String(selected);
-  }
-  fill('meter-iso',isoOptions,100,x => 'ISO '+x);
-  fill('meter-aperture',fOptions,4,x => 'f/'+x);
-  fill('meter-comp',[-3,-2,-1,-2/3,-1/3,0,1/3,2/3,1,2,3],0,x => (x>0?'+':'')+(Math.round(x*3)/3).toLocaleString('it-IT')+' EV');
-  function nearest(t) { return times.reduce((a,b) => Math.abs(Math.log2(b/t)) < Math.abs(Math.log2(a/t)) ? b:a,times[0]); }
-  function pretty(t) { return t<0.75 ? '1/'+Math.round(1/t)+' s' : t.toLocaleString('it-IT',{maximumFractionDigits:1})+' s'; }
-  let lastText='';
-  function recalc(){
-    const ev=Number(id('meter-scene').value)+Number(id('meter-ev-adjust').value);
-    const iso=Number(id('meter-iso').value),f=Number(id('meter-aperture').value);
-    const comp=Number(id('meter-comp').value);
-    // EV100=log2(N²/t) - log2(ISO/100) ; compensazione positiva = più luce.
-    let raw = f*f/Math.pow(2,ev) *100/iso * Math.pow(2,comp);
-    let usedIso=iso, usedF=f;
-    const priority=id('meter-priority').value;
-    if (priority==='fast' && raw>1/800) {
-      const needed=iso*raw*800;
-      usedIso=isoOptions.find(x=>x>=needed) || isoOptions[isoOptions.length-1];
-      raw=f*f/Math.pow(2,ev)*100/usedIso*Math.pow(2,comp);
-    }
-    const safe=Math.max(times[times.length-1],Math.min(times[0],raw));
-    const t=nearest(safe);
-    id('meter-time').textContent=pretty(t);
-    id('meter-f').textContent='f/'+usedF;
-    id('meter-out-iso').textContent=String(usedIso);
-    id('meter-value').textContent='EV100 '+ev.toLocaleString('it-IT',{maximumFractionDigits:2})+' · '+(comp>=0?'+':'')+comp.toLocaleString('it-IT',{maximumFractionDigits:2})+' EV';
-    const warnings=[];
-    if(raw<times[times.length-1]||raw>times[0])warnings.push('Tempo fuori dall’intervallo 1/8000–30 s.');
-    if(priority==='fast'&&raw>1/800)warnings.push('Con questi valori 1/800 s richiederebbe ISO più elevati: rischio mosso.');
-    if(priority==='night'&&t<1)warnings.push('Treppiede utile se vuoi tenere gli ISO bassi.');
-    id('meter-caution').textContent=warnings.join(' ') || 'Stima iniziale: verifica istogramma e alte luci sulla Nikon.';
-    const tbody=id('meter-equiv-body');tbody.replaceChildren();
-    fOptions.forEach(fv=>{
-      let exact=fv*fv/Math.pow(2,ev)*100/usedIso*Math.pow(2,comp);
-      let row=document.createElement('tr');
-      [ 'f/'+fv, pretty(nearest(Math.max(times[times.length-1],Math.min(times[0],exact)))), String(usedIso) ].forEach(value=>{let cell=document.createElement('td');cell.textContent=value;row.append(cell);});
-      tbody.append(row);
-    });
-    lastText='Nikon Z6 III | EV100 '+ev.toFixed(2)+' | '+pretty(t)+' | f/'+usedF+' | ISO '+usedIso+' | Compensazione '+comp.toFixed(2)+' EV (stima dalla scena)';
-  }
-  ['meter-scene','meter-ev-adjust','meter-iso','meter-aperture','meter-comp','meter-priority'].forEach(key=>id(key).addEventListener('change',recalc));
-  id('meter-copy').addEventListener('click',()=>{
-    // Bridge nativo Scriptable: niente API clipboard web non affidabili nella WebView.
-    window.location.href='https://esposizione.invalid/copia?dati='+encodeURIComponent(lastText);
-    id('meter-status').textContent='Impostazioni inviate agli appunti di iOS.';
-  });
-  // Usa il selettore nativo iOS tramite HTML file input: non dipende dal bridge WebView.
-  id('meter-camera-input').addEventListener('change', event => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) {
-      id('meter-status').textContent='Nessuna foto acquisita. Controlla il permesso Fotocamera nelle impostazioni iOS.';
-      return;
-    }
-    if (!file.type.startsWith('image/')) {
-      id('meter-status').textContent='Il file selezionato non è una fotografia.';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const preview = id('meter-preview');
-      preview.src = reader.result;
-      preview.style.display = 'block';
-      id('meter-status').textContent='Foto acquisita. Anteprima visiva: il valore EV è ancora stimato dalla scena selezionata.';
-    };
-    reader.onerror = () => {
-      id('meter-status').textContent='Impossibile leggere la fotografia. Riprova.';
-    };
-    reader.readAsDataURL(file);
-    // Permette di acquisire nuovamente anche lo stesso file.
-    event.target.value = '';
-  });
-  window.meterReceivePhoto = data => {
-    if(data){id('meter-preview').src='data:image/jpeg;base64,'+data;id('meter-preview').style.display='block';id('meter-status').textContent='Foto caricata. Non è una misura assoluta: confronta la scena con il preset EV selezionato.';}
-    else{id('meter-status').textContent='Foto non acquisita o operazione annullata.';}
-  };
-  recalc();
-})();
 
 </script>
 </body>

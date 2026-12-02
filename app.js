@@ -1,16 +1,21 @@
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
+  const setText = (id, value) => {
+    const node = $(id);
+    const text = String(value);
+    if (node.textContent !== text) node.textContent = text;
+  };
   const APERTURES=[4,4.5,5,5.6,6.3,7.1,8,9,10,11,13,14,16,18,20,22];
   const ISO=[100,125,160,200,250,320,400,500,640,800,1000,1250,1600,2000,2500,3200,4000,5000,6400,8000,10000,12800,16000,20000,25600,32000,40000,51200];
   const TIMES=[30,25,20,15,13,10,8,6,5,4,3.2,2.5,2,1.6,1.3,1,0.8,0.625,0.5,0.4,1/3,1/4,1/5,1/6,1/8,1/10,1/13,1/15,1/20,1/25,1/30,1/40,1/50,1/60,1/80,1/100,1/125,1/160,1/200,1/250,1/320,1/400,1/500,1/640,1/800,1/1000,1/1250,1/1600,1/2000,1/2500,1/3200,1/4000,1/5000,1/6400,1/8000,1/10000,1/12500,1/16000];
   const PRESETS={
-    travel:{f:5.6,iso:200,scene:12,target:250,cap:12800,advice:'Reportage: usa AF-C, verifica il tempo per persone che camminano e prediligi 24–70 mm per il contesto.'},
-    landscape:{f:8,iso:100,scene:13,target:125,cap:3200,advice:'Paesaggio: f/8 e ISO bassi; controlla orizzonte e bordi, usa un treppiede se il tempo diventa lungo.'},
-    architecture:{f:8,iso:100,scene:12,target:125,cap:3200,advice:'Architettura: f/8, 24–35 mm, fotocamera in bolla per evitare verticali convergenti.'},
-    portrait:{f:4,iso:200,scene:13,target:250,cap:6400,advice:'Ritratto: a 85–120 mm e f/4, usa rilevamento occhi/persona e verifica la nitidezza dell’occhio.'},
-    basket:{f:4,iso:3200,scene:7,target:800,cap:25600,advice:'Basket indoor: M, f/4, AF-C, rilevamento persone e raffiche brevi; prova 1/800–1/1000 s. ISO alti possono essere necessari.'},
-    night:{f:8,iso:100,scene:4,target:0,cap:100,advice:'Notte statica: treppiede, ISO 100, autoscatto e AF-S/MF. Controlla le luci bruciate.'}
+    travel:{f:5.6,iso:200,scene:12,target:250,cap:12800},
+    landscape:{f:8,iso:100,scene:13,target:125,cap:3200},
+    architecture:{f:8,iso:100,scene:12,target:125,cap:3200},
+    portrait:{f:4,iso:200,scene:13,target:250,cap:6400},
+    basket:{f:4,iso:3200,scene:7,target:800,cap:25600},
+    night:{f:8,iso:100,scene:4,target:0,cap:100}
   };
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const fmtF=x=>'f/'+String(x).replace('.',',');
@@ -19,11 +24,8 @@
   function fill(id,items,selected,label){const el=$(id);for(const item of items)el.add(new Option(label?label(item):String(item),String(item)));el.value=String(selected);}
   fill('aperture',APERTURES,5.6,fmtF);fill('iso',ISO,200,x=>'ISO '+x);fill('iso-max',ISO,12800,x=>String(x));
   fill('cal-time',TIMES,1/125,fmtTime);fill('cal-f',APERTURES,8,fmtF);fill('cal-iso',ISO,100,x=>String(x));
-  fill('wizard-time',TIMES,1/125,fmtTime);fill('wizard-f',APERTURES,8,fmtF);fill('wizard-iso',ISO,100,x=>String(x));
   let stream=null, loop=null, facing='environment', last=null,calibration=null,lastOut=null;
-  let frozen=false, spotTap=false, spot={x:0.5,y:0.5};
-  let meterHistory=[];
-  let spotReference=null; // riferimento tonale precedente per confrontare due punti
+  let frozen=false, spot={x:0.5,y:0.5};
   let calibrations={};
   const CAL_KEY='nikon-live-calibration-v6-cameras';
   const GUIDED_KEY='nikon-live-v72-guided-samples';
@@ -31,30 +33,29 @@
   const STAGE_LABEL={bright:'Luminosa',mid:'Intermedia',dim:'Poco illuminata'};
   let guidedSamples={};
   try{const previous=JSON.parse(localStorage.getItem(GUIDED_KEY)||'{}');if(previous&&typeof previous==='object'&&!Array.isArray(previous))guidedSamples=previous;}catch(e){}
-  let selectedCameraId='',cameraBusy=false;
+  let selectedCameraId='',cameraBusy=false,cameraRequest=0;
+  const usesSpot = () => $('metering').value === 'spot';
   // La prima lettura video fissa SOLO un riferimento tonale relativo.
   let zoom=1;
   const zoomSlider=$('zoom-range');
-  const zoomButtons=[...document.querySelectorAll('[data-zoom]')];
   function updateZoom(zoomValue){
-    zoom=clamp(Number(zoomValue)||1,1,4);
+    const value=clamp(Number(zoomValue)||1,1,4);
+    if (zoom === value) return;
+    zoom=value;
     zoomSlider.value=String(zoom);
-    $('zoom-value').textContent=zoom.toLocaleString('it-IT',{maximumFractionDigits:1})+'×';
+    setText('zoom-value', zoom.toLocaleString('it-IT',{maximumFractionDigits:1})+'×');
     $('camera').style.transform='scale('+zoom+')';
-    zoomButtons.forEach(button=>button.classList.toggle('selected',Math.abs(Number(button.dataset.zoom)-zoom)<0.051));
-    // Cambiando campo visivo, la luminanza varia: azzera il riferimento relativo.
     baseline=null;
     last=null;
     loadCameraCalibration();
-    recalculate();
     if(stream){positionSpotMarker();analyze();}
   }
   zoomSlider.addEventListener('input',()=>updateZoom(zoomSlider.value));
-  zoomButtons.forEach(button=>button.addEventListener('click',()=>updateZoom(button.dataset.zoom)));
-  function zoomAvailable(active){zoomSlider.disabled=!active;zoomButtons.forEach(button=>button.disabled=!active);}
-  let baseline=null, frameCount=0;
-  let context=null,canvas=document.createElement('canvas');canvas.width=160;canvas.height=120;
-  context=canvas.getContext('2d',{willReadFrequently:true});
+  let baseline=null;
+  const canvas=document.createElement('canvas');
+  canvas.width=160;
+  canvas.height=120;
+  const context=canvas.getContext('2d',{willReadFrequently:true});
   const graph=$('histogram').getContext('2d');
   try {
     const saved=JSON.parse(localStorage.getItem(CAL_KEY)||'{}');
@@ -66,32 +67,39 @@
   function saveCalibrations(){
     try{localStorage.setItem(CAL_KEY,JSON.stringify(calibrations));return true;}catch(e){return false;}
   }
-  function guidedKey(){return calibrationKey();}
-  function guidedCurrent(){return guidedSamples[guidedKey()]||{};}
+  function guidedCurrent(){return guidedSamples[calibrationKey()]||{};}
   function saveGuided(){try{localStorage.setItem(GUIDED_KEY,JSON.stringify(guidedSamples));return true;}catch(e){return false;}}
-  function renderGuided(){
-    const data=guidedCurrent(),done=STAGES.filter(x=>data[x]).length;
-    $('wizard-progress').textContent=done+'/3';
-    $('wizard-samples').replaceChildren();
-    for(const stage of STAGES){
-      const record=data[stage],row=document.createElement('div');row.className='sample-item';
-      const label=document.createElement('strong');label.textContent=STAGE_LABEL[stage];row.append(label);
+  function renderReferences() {
+    const records=guidedCurrent();
+    const count=STAGES.filter(stage=>records[stage]).length;
+    setText('wizard-progress',count+'/3 riferimenti guidati');
+    const list=$('wizard-samples');
+    list.replaceChildren(...STAGES.map(stage=>{
+      const record=records[stage];
+      const row=document.createElement('div');
+      row.className='sample-item';
+      const label=document.createElement('strong');
+      label.textContent=STAGE_LABEL[stage];
       const value=document.createElement('span');
       value.textContent=record?'EV '+record.ev.toFixed(2)+' · mediana '+Math.round(record.median*100)+'%':'Da registrare';
-      row.append(value);$('wizard-samples').append(row);
-    }
-    if(!stream){$('wizard-info').textContent='Avvia la fotocamera per registrare una lettura.';return;}
-    if(frozen){$('wizard-info').textContent='Sblocca la lettura prima di registrare.';return;}
-    if(!last){$('wizard-info').textContent='Attendi i primi fotogrammi video.';return;}
-    const variation=meterHistory.length>4?Math.max(...meterHistory)-Math.min(...meterHistory):Infinity;
-    const stability=variation<.055?'Scena tonale stabile':'Luce o autoesposizione variabile';
-    $('wizard-info').textContent=stability+' · '+done+' su 3 scene registrate. Confronta i valori Nikon e verifica l’istogramma.';
+      row.append(label,value);
+      return row;
+    }));
+    updateCalibrationControls();
+  }
+  function updateCalibrationControls() {
+    const single=$('calibration-kind').value==='single';
+    $('cal-camera-open').hidden=Boolean(stream);
+    $('calibrate').disabled=!stream || !last || frozen || cameraBusy;
+    const reset=$('reset-calibration');
+    reset.hidden=single?!calibration:!STAGES.some(stage=>guidedCurrent()[stage]);
+    setText('reset-calibration',single?'Rimuovi lettura singola':'Rimuovi scene guidate');
   }
   function guidedReference(){
     const saved=guidedCurrent();const candidates=STAGES.map(k=>saved[k]).filter(Boolean);
     if(!candidates.length || !last)return null;
     const winner=candidates.reduce((a,b)=>Math.abs(a.median-last.median)<=Math.abs(b.median-last.median)?a:b);
-    return {sample:winner,count:candidates.length,distance:Math.abs(winner.median-last.median)};
+    return {sample:winner,count:candidates.length};
   }
   function calibrationMatches(){
     if(!calibration) return false;
@@ -103,20 +111,15 @@
   function loadCameraCalibration(){
     const item=calibrations[calibrationKey()] || calibrations[cameraKey()];
     calibration=item && Number.isFinite(item.ev) && item.ev>-15 && item.ev<25 ? item : null;
-    showCalibration();
-    renderGuided();
+    renderReferences();
     recalculate();
   }
-  function showCalibration(){
-    const cameraName=stream?.getVideoTracks()[0]?.label || (stream?'Fotocamera selezionata':'Avvia una fotocamera');
-    $('calibration-camera').textContent='Fotocamera di calibrazione: '+cameraName;
-    if(!calibration){
-      $('calibration-status').textContent='Nessuna calibrazione salvata per questa fotocamera: si utilizza l’EV della scena.';
-    } else if(!calibrationMatches()){
-      $('calibration-status').textContent='Calibrazione salvata (EV '+calibration.ev.toFixed(2)+'), ma zoom, zona di misura o punto spot sono cambiati. Ritorna alle impostazioni originarie o ricalibra: ora è usato l’EV della scena.';
-    } else {
-      $('calibration-status').textContent='Calibrazione attiva per questa fotocamera: EV100 '+calibration.ev.toFixed(2)+(calibration.median!=null?' · mediana '+Math.round(calibration.median*100)+'%':'')+'. La correzione live resta sperimentale.';
-    }
+  function showCalibration(guided){
+    let status='Riferimento EV dalla scena selezionata in Live.';
+    if(guided) status='Riferimento guidato in uso · EV100 '+guided.sample.ev.toFixed(2)+'.';
+    else if(calibrationMatches()) status='Lettura singola in uso · EV100 '+calibration.ev.toFixed(2)+'.';
+    if(frozen) status+=' Sblocca la lettura per salvare una calibrazione.';
+    setText('calibration-status',status);
   }
   function applyPreset(name){const p=PRESETS[name];$('aperture').value=String(p.f);$('iso').value=String(p.iso);$('scene').value=String(p.scene);$('target').value=String(p.target);$('iso-max').value=String(p.cap);recalculate();}
   function targetEV(){
@@ -132,7 +135,7 @@
       d=clamp(0.70*Math.log2((last.median+0.03)/(reference+0.03)),guided||matched?-1: -2,guided||matched?1:2);
     }
     const desc=guided?'Riferimento Nikon guidato ('+guided.count+'/3)':matched?'EV Nikon singolo':'EV scena presunto';
-    return {ev:anchor+d,description:desc+(last&&$('tone-correction').checked?' + variazione tonale indicativa':''),delta:d,guided};
+    return {ev:anchor+d,description:desc,delta:d,guided};
   }
   // EV100 = log2(N²/t) - log2(ISO/100). A positive comp means more exposure.
   const exposureSeconds=(ev,f,iso,comp)=>f*f*100/iso*Math.pow(2,comp-ev);
@@ -153,36 +156,49 @@
     const theoreticalIso=minTime ? initialIso*fixedIsoSeconds/minTime : initialIso;
     const formatExactTime=seconds=>seconds>=1?seconds.toFixed(2)+' s':
       '1/'+(1/seconds).toFixed(1)+' s';
-    $('continuous-time').textContent=formatExactTime(fixedIsoSeconds);
-    $('continuous-iso').textContent=minTime ? 'ISO '+Math.round(theoreticalIso) : 'Nessun tempo minimo';
-    const liveActive=Boolean(last && $('tone-correction').checked);
-    const canChange=liveActive && Math.abs(delta)>0.035;
-    $('live-explanation').textContent=!last
-      ? 'Anteprima spenta: vengono usati soltanto i parametri della scena.'
-      : !$('tone-correction').checked
-      ? 'La correzione tonale è disattivata: attivala nella sezione Calibrazione.'
-      : !canChange
-      ? 'Istogramma attivo, ma variazione EV inferiore a 0,04. L’iPhone potrebbe compensare automaticamente la luce.'
-      : 'Variazione tonale stimata '+(delta>=0?'+':'')+delta.toFixed(2)+' EV. I valori Nikon sopra cambiano solo al superamento dei passi fotografici; qui sotto sono mostrati i valori continui.';
-    $('out-time').textContent=fmtTime(t);$('out-aperture').textContent=fmtF(f);$('out-iso').textContent=String(iso);$('ev-value').textContent=ev.toFixed(2)+(liveActive?' ('+(delta>=0?'+':'')+delta.toFixed(2)+' rel.)':'');$('error-value').textContent=(error>=0?'+':'')+error.toFixed(2)+' EV';$('confidence').textContent=description;$('warnings').textContent=warning.join(' ');
-    $('mini-delta').textContent=(delta>=0?'+':'')+delta.toFixed(2)+' EV';
-    $('mini-median').textContent=last?(last.median*100).toFixed(0)+'%':'—';
-    const steady=meterHistory.length>=5 && Math.max(...meterHistory)-Math.min(...meterHistory)<0.055;
-    const calibrateActive=calibrationMatches()||Boolean(guided);
-    const level=calibrateActive?(steady?'Rif. Nikon stabile':'Rif. Nikon · scena variabile'):(steady?'Scena stabile':'Stima / luce variabile');
-    $('mini-quality').textContent=guided?(guided.count===3?'3 riferimenti Nikon':'Nikon '+guided.count+'/3') : level;
-    $('calibration-diagnostic').textContent=calibrateActive ? 'Riferimento Nikon attivo su questa fotocamera e configurazione; la correzione live resta indicativa. '+(steady?'Lettura tonale stabile.':'La scena o l’autoesposizione iPhone stanno variando.') : 'Riferimento Nikon non applicato a questa configurazione. L’EV si basa sulla scena presunta; calibra nella stessa area/zoom per un riferimento migliore.';
-    $('advice').textContent=PRESETS[$('preset').value].advice+(last&&last.high>8?' Molte aree chiare nel video: controlla le alte luci sulla Nikon.':'')+(last&&last.low>25?' Ombre profonde: evita di affidarti al solo display iPhone.':'');
+    setText('continuous-time', formatExactTime(fixedIsoSeconds));
+    setText('continuous-iso', minTime ? 'ISO '+Math.round(theoreticalIso) : 'Nessun tempo minimo');
+    const deltaText=(delta>=0?'+':'')+delta.toFixed(2)+' EV';
+    setText('live-explanation', last
+      ? ($('tone-correction').checked ? 'Correzione relativa dal video '+deltaText+'. L’autoesposizione dell’iPhone può compensare la luce.' : 'Correzione tonale disattivata.')
+      : 'La stima usa la scena scelta in Live. Avvia la fotocamera per vedere l’istogramma.');
+    setText('out-time',fmtTime(t));
+    setText('out-aperture',fmtF(f));
+    setText('out-iso',iso);
+    setText('ev-value',ev.toFixed(2));
+    setText('error-value',(error>=0?'+':'')+error.toFixed(2)+' EV');
+    setText('confidence',description);
+    setText('warnings',warning.join(' '));
+    $('warnings').hidden=warning.length===0;
     const mode=$('preset').value;
     const focus={travel:'AF-C · persone se presenti',landscape:'AF-S · punto singolo',architecture:'AF-S · punto singolo',portrait:'AF-C · rilevamento occhi',basket:'AF-C · persone · raffica H',night:'AF-S o MF · autoscatto'}[mode];
-    const support={night:'Treppiede · VR OFF su supporto stabile',landscape:'Treppiede se tempo lento',architecture:'Controlla verticali e alte luci',basket:'Priorità al movimento: 1/800–1/1000 s',portrait:'Controlla la nitidezza degli occhi',travel:'Controlla il mosso a mano libera'}[mode];
-    const light=(last&&last.high>8?'Alte luci da verificare · ':'')+(last&&last.low>25?'ombre profonde · ':'');
-    $('context-tip').textContent=focus+' · '+support+'. '+light+(guided?'Calibrazione '+guided.count+'/3; EV indicativo.': 'EV di partenza da verificare sulla Nikon.');
-    renderGuided();
-    const body=$('equivalents');body.replaceChildren();
-    for(const aperture of [4,5.6,8,11,16,22]){let rawT=exposureSeconds(ev,aperture,iso,comp),near=closest(TIMES,clamp(rawT,1/16000,30));const tr=document.createElement('tr');if(aperture===f)tr.className='current';for(const value of [fmtF(aperture),fmtTime(near),iso]){const td=document.createElement('td');td.textContent=String(value);tr.append(td);}body.append(tr);}
-    lastOut={ev,iso,aperture:f,shutterSeconds:t,comp,source:description,rawShutterSeconds:raw,correction:delta};
+    const support={night:'Treppiede · VR OFF su supporto stabile',landscape:'Treppiede se il tempo è lento',architecture:'Controlla le verticali',portrait:'Controlla la nitidezza degli occhi',travel:'Controlla il mosso a mano libera',basket:'Prova 1/800–1/1000 s'}[mode];
+    const light=last&&last.high>8?' · Alte luci da verificare sulla Nikon':'';
+    setText('context-tip',focus+' · '+support+light);
+    showCalibration(guided);
+    updateCalibrationControls();
+    lastOut={ev,iso,aperture:f,shutterSeconds:t,comp,source:description};
+    renderEquivalents();
   }
+  let equivalentKey='';
+  function renderEquivalents() {
+    if (!$('reading-details').open || !$('equivalent-details').open || !lastOut) return;
+    const {ev,iso,aperture,comp}=lastOut;
+    const key=[ev,iso,aperture,comp].join('|');
+    if (key===equivalentKey) return;
+    equivalentKey=key;
+    const rows=[4,5.6,8,11,16,22].map(f=>{
+      const duration=closest(TIMES,clamp(exposureSeconds(ev,f,iso,comp),1/16000,30));
+      const row=document.createElement('tr');
+      if(f===aperture) row.className='current';
+      for(const value of [fmtF(f),fmtTime(duration),iso]){
+        row.insertCell().textContent=String(value);
+      }
+      return row;
+    });
+    $('equivalents').replaceChildren(...rows);
+  }
+  for(const id of ['reading-details','equivalent-details']) $(id).addEventListener('toggle',renderEquivalents);
   function drawHistogram(bins){
     const w=graph.canvas.width,h=graph.canvas.height;
     graph.clearRect(0,0,w,h);
@@ -194,7 +210,7 @@
     }
   }
   function analyze(){
-    const video=$('camera');if(!stream||video.readyState<2)return;
+    const video=$('camera');if(!stream||video.readyState<2||(frozen&&!$('reading-details').open))return;
     try{
       // Ritaglia il centro del fotogramma nello stesso rapporto mostrato dal video.
       const vw=video.videoWidth,vh=video.videoHeight;
@@ -202,21 +218,28 @@
       context.drawImage(video,(vw-cropW)/2,(vh-cropH)/2,cropW,cropH,0,0,canvas.width,canvas.height);const data=context.getImageData(0,0,canvas.width,canvas.height).data;const metering=$('metering').value,bins=new Array(32).fill(0),samples=[];let high=0,low=0,total=0;
       for(let y=0;y<canvas.height;y+=2){for(let x=0;x<canvas.width;x+=2){let nx=(x-canvas.width/2)/(canvas.width/2),ny=(y-canvas.height/2)/(canvas.height/2),radius=Math.sqrt(nx*nx+ny*ny);if(metering==='center'&&radius>0.52)continue;if(metering==='spot'&&Math.hypot(x/canvas.width-spot.x,y/canvas.height-spot.y)>0.075)continue;const i=(y*canvas.width+x)*4;const lum=(.2126*data[i]+.7152*data[i+1]+.0722*data[i+2])/255;samples.push(lum);bins[Math.min(31,Math.floor(lum*32))]++;total++;if(lum>.95)high++;if(lum<.05)low++;}}
       if(!total)return;samples.sort((a,b)=>a-b);const median=samples[Math.floor(samples.length/2)];
-      if(frozen){drawHistogram(bins);return;}
+      if(frozen){if($('reading-details').open)drawHistogram(bins);return;}
       last={median,high:100*high/total,low:100*low/total};
-      meterHistory.push(median);if(meterHistory.length>10)meterHistory.shift();
-      if(baseline===null){ baseline=median; frameCount=1; }$('median').textContent=(median*100).toFixed(1)+'%';$('highlights').textContent=last.high.toFixed(1)+'%';$('shadows').textContent=last.low.toFixed(1)+'%';
-      drawHistogram(bins);recalculate();
-    }catch(err){$('camera-status').textContent='Analisi video non disponibile: '+err.message;}
+      if(baseline===null) baseline=median;
+      setText('median',(median*100).toFixed(1)+'%');
+      setText('highlights',last.high.toFixed(1)+'%');
+      setText('shadows',last.low.toFixed(1)+'%');
+      if($('reading-details').open)drawHistogram(bins);
+      recalculate();
+    }catch(err){cameraStatus('Analisi video non disponibile: '+err.message);}
   }
-  function cameraStatus(msg){$('camera-status').textContent=msg;}
+  function cameraStatus(message) {
+    setText('camera-status',message);
+    $('camera-status').hidden=!message;
+  }
   function cameraBusyUI(busy){
     cameraBusy=busy;
-    $('start-camera').disabled=busy||!!stream;
-    $('stop-camera').disabled=busy||!stream;
+    setText('camera-toggle',busy?'Avvio fotocamera…':stream?'Ferma fotocamera':'Avvia fotocamera');
+    $('camera-toggle').disabled=busy;
     $('switch-camera').disabled=busy||!stream;
-    $('refresh-cameras').disabled=busy||!stream||!navigator.mediaDevices?.enumerateDevices;
     $('camera-device').disabled=busy||!stream||$('camera-device').options.length<2;
+    $('freeze-reading').disabled=busy||!stream;
+    updateCalibrationControls();
   }
   function cameraLabel(d,i){
     // Mostriamo SOLO il nome riportato da Safari: non deduciamo falsi sensori fisici.
@@ -234,7 +257,7 @@
       sel.replaceChildren();
       if(!devices.length){
         sel.add(new Option('Nessuna fotocamera elencata',''));
-        $('device-status').textContent='Nessuna fotocamera alternativa visibile. Prova Aggiorna oppure Inverti.';
+        $('device-status').textContent='Nessuna sorgente alternativa rilevata. Puoi provare Inverti.';
       }else{
         devices.forEach((device,i)=>sel.add(new Option(cameraLabel(device,i),device.deviceId||'')));
         let selected=devices.find(d=>d.deviceId&&d.deviceId===actual);
@@ -249,49 +272,77 @@
     }
   }
   function stopCamera(){
+    cameraRequest += 1;
     if(loop){clearInterval(loop);loop=null;}
-    if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-    const video=$('camera');video.pause();video.srcObject=null;
-    $('camera-placeholder').hidden=false;
-    $('camera-pill').textContent='Video spento';$('camera-pill').classList.remove('active');
-    $('camera-label').textContent='Anteprima non attiva';
-    zoomAvailable(false);last=null;baseline=null;meterHistory=[];
-    setFrozen(false);calibration=null;showCalibration();
-    $('median').textContent=$('highlights').textContent=$('shadows').textContent='—';
-    cameraBusyUI(false);recalculate();
+    if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+    const video=$('camera');
+    video.pause();
+    video.srcObject=null;
+    $('camera-live').hidden=true;
+    setText('camera-pill','Video spento');
+    $('camera-pill').classList.remove('active');
+    zoomSlider.disabled=true;
+    last=null;
+    baseline=null;
+    calibration=null;
+    setFrozen(false);
+    for(const id of ['median','highlights','shadows']) setText(id,'—');
+    graph.clearRect(0,0,graph.canvas.width,graph.canvas.height);
+    cameraBusyUI(false);
+    renderReferences();
   }
   async function startCamera(deviceId=''){
     if(cameraBusy||stream)return;
     if(!navigator.mediaDevices?.getUserMedia){
-      cameraStatus('Apri la Web App direttamente in Safari tramite HTTPS: getUserMedia non è disponibile.');return;
+      cameraStatus('Per usare la fotocamera apri l’app in un browser compatibile tramite HTTPS.');
+      return;
     }
+    const request=++cameraRequest;
     cameraBusyUI(true);
-    cameraStatus('Richiesta autorizzazione videocamera...');
+    cameraStatus('Richiesta di accesso alla fotocamera.');
     try{
       const constraints=deviceId
         ? {deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}
         : {facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}};
       const newStream=await navigator.mediaDevices.getUserMedia({audio:false,video:constraints});
+      if(request!==cameraRequest){
+        newStream.getTracks().forEach(track=>track.stop());
+        return;
+      }
       stream=newStream;
-      const video=$('camera');video.srcObject=stream;
+      const video=$('camera');
+      video.srcObject=stream;
       await video.play();
-      selectedCameraId=stream.getVideoTracks()[0]?.getSettings()?.deviceId||deviceId||'';
-      loadCameraCalibration();
-      $('camera-placeholder').hidden=true;$('camera-pill').textContent='LIVE';
+      if(request!==cameraRequest)return;
+      const track=stream.getVideoTracks()[0];
+      track?.addEventListener('ended',()=>{
+        if(stream!==newStream)return;
+        stopCamera();
+        cameraStatus('Fotocamera interrotta. Puoi riavviarla.');
+      });
+      selectedCameraId=track?.getSettings()?.deviceId||deviceId||'';
+      baseline=null;
+      last=null;
+        loadCameraCalibration();
+      $('camera-live').hidden=false;
+      setText('camera-pill','Video attivo');
       $('camera-pill').classList.add('active');
-      $('camera-label').textContent=stream.getVideoTracks()[0]?.label||'Video live · nessun salvataggio';
-      zoomAvailable(true);$('freeze-reading').disabled=false;video.style.transform='scale('+zoom+')';
-      baseline=null;last=null;meterHistory=[];frameCount=0;
-      loop=window.setInterval(analyze,500);updateROI();analyze();
-      cameraStatus('Fotocamera attiva. Nessun video viene inviato al server.');
+      zoomSlider.disabled=false;
+      video.style.transform='scale('+zoom+')';
+      loop=window.setInterval(analyze,500);
+      updateROI();
+      analyze();
+      cameraStatus('');
       await refreshCameraDevices();
-    }catch(e){
+    }catch(error){
+      if(request!==cameraRequest)return;
       stopCamera();
-      let msg='Impossibile avviare la fotocamera ('+e.name+'). ';
-      if(deviceId)msg+='La sorgente scelta potrebbe non essere disponibile: prova Aggiorna, oppure Inverti. ';
-      else msg+='Controlla il permesso fotocamera e il collegamento HTTPS. ';
-      cameraStatus(msg);
-    }finally{cameraBusyUI(false);}
+      cameraStatus(error.name==='NotAllowedError'
+        ? 'Accesso alla fotocamera negato. Per una stima puoi scegliere una scena.'
+        : 'Impossibile avviare la fotocamera ('+error.name+').');
+    }finally{
+      if(request===cameraRequest)cameraBusyUI(false);
+    }
   }
   async function switchToDevice(id){
     if(!id||cameraBusy||!stream)return;
@@ -321,40 +372,27 @@
     const metering=$('metering').value;
     $('roi').className='roi roi-'+metering;
     positionSpotMarker();
-    $('camera-wrap-control').classList.toggle('spot-enabled',spotTap);
+    $('camera-wrap-control').classList.toggle('spot-enabled',usesSpot());
+    $('spot-status').hidden=!usesSpot();
+    if(usesSpot()) setText('spot-status','Tocca il punto dell’anteprima da misurare.');
   }
   function setFrozen(value){
     frozen=Boolean(value && stream && lastOut);
-    $('freeze-reading').textContent=frozen?'Sblocca lettura':'Blocca lettura';
+    setText('freeze-reading',frozen?'Sblocca lettura':'Blocca lettura');
     $('freeze-reading').setAttribute('aria-pressed',String(frozen));
     $('freeze-reading').classList.toggle('on',frozen);
     $('freeze-reading').disabled=!stream;
-    $('freeze-status').classList.toggle('frozen',frozen);
-    $('freeze-status').textContent=frozen
-      ? 'Lettura BLOCCATA: EV, tempo, diaframma e ISO sono congelati. L’istogramma continua a muoversi.'
-      : 'Lettura continua: EV e valori Nikon possono aggiornarsi.';
-    if(!frozen){baseline=last?last.median:null;recalculate();}
+    if(!frozen){
+      baseline=last?last.median:null;
+      recalculate();
+    }else{
+      setText('confidence','Lettura bloccata');
+      updateCalibrationControls();
+    }
   }
   $('freeze-reading').addEventListener('click',()=>setFrozen(!frozen));
-  $('spot-tap').addEventListener('click',()=>{
-    spotTap=!spotTap;
-    $('spot-tap').textContent='Spot al tocco: '+(spotTap?'ON':'OFF');
-    $('spot-tap').setAttribute('aria-pressed',String(spotTap));
-    $('spot-tap').classList.toggle('on',spotTap);
-    if(spotTap){
-      // Conserva la luminanza della precedente area per mostrare subito la differenza tonale.
-      if(last && baseline===null) baseline=last.median;
-      $('metering').value='spot';
-      $('spot-status').textContent='Spot ATTIVO: tocca il punto da misurare dentro l’anteprima.';
-    } else {
-      $('spot-status').textContent='Spot disattivato. Puoi riattivarlo e toccare la scena.';
-      $('metering').value='matrix';
-    }
-    updateROI();loadCameraCalibration();
-    if(stream)analyze();
-  });
   function handleSpotTouch(event){
-    if(!spotTap || !stream) return;
+    if(!usesSpot() || !stream) return;
     const video=$('camera');
     const rect=video.getBoundingClientRect();
     const wrap=$('camera-wrap-control').getBoundingClientRect();
@@ -381,7 +419,7 @@
   // pointerup supporta il tocco iOS e il mouse; click è il fallback per browser più vecchi.
   let lastPointerAt=0;
   $('camera-wrap-control').addEventListener('pointerup',event=>{
-    if(!spotTap || !stream)return;
+    if(!usesSpot() || !stream)return;
     lastPointerAt=Date.now();
     handleSpotTouch(event);
   });
@@ -389,9 +427,17 @@
     if(Date.now()-lastPointerAt<600)return;
     handleSpotTouch(event);
   });
-  $('start-camera').addEventListener('click',()=>startCamera());
-  $('stop-camera').addEventListener('click',()=>{stopCamera();cameraStatus('Videocamera disattivata.');});
-  $('refresh-cameras').addEventListener('click',refreshCameraDevices);
+  $('camera-toggle').addEventListener('click',()=>{
+    if(stream){stopCamera();cameraStatus('');}
+    else startCamera();
+  });
+  $('camera-details').addEventListener('toggle',()=>{
+    if($('camera-details').open&&stream&&!cameraBusy)refreshCameraDevices();
+  });
+  $('cal-camera-open').addEventListener('click',()=>{
+    window.addEventListener('hashchange',()=>$('camera-toggle').focus(),{once:true});
+    location.hash='live';
+  });
   $('camera-device').addEventListener('change',event=>switchToDevice(event.target.value));
   $('switch-camera').addEventListener('click',async()=>{
     if(cameraBusy)return;
@@ -402,54 +448,67 @@
     if(stream&&!cameraBusy)refreshCameraDevices();
   });
   $('metering').addEventListener('change',()=>{
-    spotTap=$('metering').value==='spot';
-    $('spot-tap').textContent='Spot al tocco: '+(spotTap?'ON':'OFF');
-    $('spot-tap').setAttribute('aria-pressed',String(spotTap));
-    $('spot-tap').classList.toggle('on',spotTap);
     // Il cambio modalità conserva la lettura precedente per confrontare subito le aree.
     if(last && baseline===null)baseline=last.median;
-    updateROI();loadCameraCalibration();recalculate();if(stream)analyze();
+    updateROI();loadCameraCalibration();if(stream)analyze();
   });
   $('preset').addEventListener('change',()=>{baseline=last?last.median:null;applyPreset($('preset').value);});
   for(const id of ['aperture','iso','comp','target','iso-max','tone-correction'])$(id).addEventListener('change',recalculate);
   $('scene').addEventListener('change',()=>{baseline=last?last.median:null;recalculate();});
+  const calibrationKind=$('calibration-kind');
+  function calibrationMessage(message='') {
+    setText('calibration-message',message);
+    $('calibration-message').hidden=!message;
+  }
+  calibrationKind.addEventListener('change',()=>{
+    calibrationMessage();
+    $('guided-overview').open=calibrationKind.value!=='single';
+    updateCalibrationControls();
+  });
   $('calibrate').addEventListener('click',()=>{
-    if(!stream || !last){$('calibration-status').textContent='Avvia prima la fotocamera e attendi una lettura: la calibrazione richiede una scena inquadrata.';return;}
-    if(frozen){$('calibration-status').textContent='Sblocca la lettura prima di calibrare.';return;}
+    if(!stream||!last||frozen)return;
     const t=Number($('cal-time').value),f=Number($('cal-f').value),iso=Number($('cal-iso').value);
     const ev=Math.log2(f*f/t)-Math.log2(iso/100);
-    if(!Number.isFinite(ev)) return;
-    calibration={ev,median:last.median,zoom,metering:$('metering').value,spotX:spot.x,spotY:spot.y};
-    calibrations[calibrationKey()]=calibration;
-    const saved=saveCalibrations();showCalibration();renderGuided();recalculate();
-    if(!saved)$('calibration-status').textContent+=' Attenzione: Safari non ha consentito il salvataggio permanente.';
+    if(!Number.isFinite(ev))return;
+    const reference=calibrationKind.value;
+    const key=calibrationKey();
+    let persistent;
+    if(reference==='single'){
+      calibration={ev,median:last.median,zoom,metering:$('metering').value,spotX:spot.x,spotY:spot.y};
+      calibrations[key]=calibration;
+      persistent=saveCalibrations();
+    }else{
+      const samples=guidedCurrent();
+      samples[reference]={ev,median:last.median,ts:Date.now()};
+      guidedSamples[key]=samples;
+      persistent=saveGuided();
+      calibrationKind.value=STAGES.find(stage=>!samples[stage])||reference;
+      $('guided-overview').open=true;
+    }
+    baseline=last.median;
+    renderReferences();
+    recalculate();
+    calibrationMessage((reference==='single'?'Lettura singola':STAGE_LABEL[reference])+
+      ' · EV100 '+ev.toFixed(2)+(persistent?' salvato.':' disponibile per questa sessione.'));
   });
   $('reset-calibration').addEventListener('click',()=>{
-    delete calibrations[calibrationKey()];delete calibrations[cameraKey()];calibration=null;saveCalibrations();showCalibration();recalculate();
+    if(calibrationKind.value==='single'){
+      delete calibrations[calibrationKey()];
+      delete calibrations[cameraKey()];
+      saveCalibrations();
+    }else{
+      if(!window.confirm('Rimuovere le scene guidate di questa sorgente, zoom e zona?'))return;
+      delete guidedSamples[calibrationKey()];
+      saveGuided();
+    }
+    loadCameraCalibration();
+    calibrationMessage('Riferimento rimosso.');
   });
-  $('wizard-save').addEventListener('click',()=>{
-    if(!stream||!last){$('wizard-info').textContent='Avvia la videocamera e attendi una lettura prima di registrare.';return;}
-    if(frozen){$('wizard-info').textContent='Sblocca la lettura prima di calibrare.';return;}
-    const sec=Number($('wizard-time').value),f=Number($('wizard-f').value),iso=Number($('wizard-iso').value);
-    const ev=Math.log2(f*f/sec)-Math.log2(iso/100);
-    if(!Number.isFinite(ev)||!Number.isFinite(last.median))return;
-    const key=guidedKey(),stage=$('wizard-stage').value;
-    guidedSamples[key]=guidedSamples[key]||{};
-    guidedSamples[key][stage]={ev,median:last.median,ts:Date.now()};
-    const persistent=saveGuided();
-    const next=STAGES.find(s=>!guidedSamples[key][s]);if(next)$('wizard-stage').value=next;
-    // Non riusare una base tonale da una diversa scena.
-    baseline=last.median;
-    recalculate();
-    $('wizard-info').textContent='Salvato '+STAGE_LABEL[stage]+': EV100 '+ev.toFixed(2)+'. '+(persistent?'Memorizzato su questo dispositivo.':'ATTENZIONE: salvataggio locale non disponibile.');
-  });
-  $('wizard-clear').addEventListener('click',()=>{
-    if(!window.confirm('Eliminare tutte e tre le calibrazioni guidate di questa fotocamera, zoom e zona?'))return;
-    delete guidedSamples[guidedKey()];saveGuided();renderGuided();recalculate();
-  });
-  $('copy-settings').addEventListener('click',async()=>{if(!lastOut)return;const o=lastOut;const val=`Nikon Z6 III | M | ${fmtTime(o.shutterSeconds)} | ${fmtF(o.aperture)} | ISO ${o.iso} | EV100 ${o.ev.toFixed(2)} | Comp. ${o.comp.toFixed(2)} EV | ${o.source}`;try{await navigator.clipboard.writeText(val);$('copy-feedback').textContent='Valori copiati negli appunti.';}catch(e){$('copy-feedback').textContent='Copia automatica non disponibile: seleziona manualmente i valori mostrati.';}});
+  $('copy-settings').addEventListener('click',async()=>{if(!lastOut)return;$('copy-feedback').hidden=false;const o=lastOut;const val=`Nikon Z6 III | M | ${fmtTime(o.shutterSeconds)} | ${fmtF(o.aperture)} | ISO ${o.iso} | EV100 ${o.ev.toFixed(2)} | Comp. ${o.comp.toFixed(2)} EV | ${o.source}`;try{await navigator.clipboard.writeText(val);$('copy-feedback').textContent='Valori copiati negli appunti.';}catch(e){$('copy-feedback').textContent='Copia automatica non disponibile: seleziona manualmente i valori mostrati.';}});
   $('send-scriptable').addEventListener('click',()=>{if(!lastOut)return;const o=lastOut;const query=new URLSearchParams({ev:o.ev.toFixed(3),iso:String(o.iso),aperture:String(o.aperture),shutter:String(o.shutterSeconds)});window.location.href='scriptable:///run/Nikon%20Live%20Import?'+query.toString();});
   window.addEventListener('pagehide',stopCamera);
-  updateZoom(1);$('tone-correction').checked=true;showCalibration();applyPreset('travel');$('roi').className='roi roi-matrix';
-  if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  applyPreset('travel');
+  renderReferences();
+  updateROI();
+  if('serviceWorker'in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

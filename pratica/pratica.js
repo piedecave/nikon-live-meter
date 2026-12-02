@@ -11,7 +11,7 @@ const make = (tag, value, className) => {
 };
 
 const modeLabels = { iso: 'ISO', shutter: 'Tempo', aperture: 'Diaframma' };
-const panels = ['laboratorio', 'esercizi', 'schede', 'confronto'];
+const panels = ['laboratorio', 'schede', 'confronto'];
 const settings = { ...defaults };
 const pairs = {};
 const captures = [];
@@ -21,6 +21,7 @@ const camera = byId('camera-preview');
 const captureButton = byId('capture');
 const cameraToggle = byId('camera-toggle');
 const focusInput = byId('focus');
+const exerciseChoice = byId('exercise-choice');
 const progressKey = 'nikon-live-meter.pratica.progress.v1';
 let mission = null;
 let stream = null;
@@ -179,45 +180,34 @@ function selectView() {
   if (selected !== 'laboratorio' && (stream || startingCamera)) stopCamera();
   if (selected === 'confronto') renderComparison();
   window.scrollTo(0, 0);
+  if (hash === 'esercizi') exerciseChoice.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', selectView);
 
-function startExercise(exercise) {
+function renderExerciseProgress() {
+  byId('progress').textContent = completed.size + ' di ' + exercises.length + ' completati';
+  for (const option of [...exerciseChoice.options].slice(1)) {
+    const exercise = exercises.find(item => item.id === option.value);
+    option.textContent = exercise.title + (completed.has(exercise.id) ? ' · Completato' : '');
+  }
+}
+
+for (const exercise of exercises) {
+  exerciseChoice.add(new Option(exercise.title, exercise.id));
+}
+
+exerciseChoice.addEventListener('change', () => {
+  mission = exercises.find(item => item.id === exerciseChoice.value) || null;
+  byId('mission').hidden = !mission;
+  byId('mission-task').textContent = mission?.task || '';
+  labStatus();
+  if (!mission) return;
   stopCamera();
-  mission = exercise;
-  byId('mission-title').textContent = exercise.title;
-  byId('mission-task').textContent = exercise.task;
-  byId('mission').hidden = false;
   for (const [key, values] of Object.entries(stops)) pairs[key](values.indexOf(defaults[key]));
   settings.focus = defaults.focus;
   focusInput.value = String(defaults.focus);
   renderSimulation();
-  labStatus();
-  location.hash = 'laboratorio';
-}
-
-byId('mission-cancel').addEventListener('click', () => {
-  mission = null;
-  byId('mission').hidden = true;
-  labStatus();
 });
-
-function renderExercises() {
-  byId('progress').textContent = completed.size + ' di ' + exercises.length + ' esercizi completati';
-  const rows = exercises.map(exercise => {
-    const article = make('article');
-    const copy = make('div');
-    copy.append(make('h2', exercise.title), make('p', exercise.category
-      + (completed.has(exercise.id) ? ' · Completato' : '')));
-    const button = make('button', completed.has(exercise.id) ? 'Ripeti' : 'Inizia', 'secondary');
-    button.type = 'button';
-    button.setAttribute('aria-label', button.textContent + ' ' + exercise.title);
-    button.addEventListener('click', () => startExercise(exercise));
-    article.append(copy, button);
-    return article;
-  });
-  byId('exercise-list').replaceChildren(...rows);
-}
 
 captureButton.addEventListener('click', () => {
   if (captureButton.disabled) return;
@@ -247,7 +237,7 @@ captureButton.addEventListener('click', () => {
         // Practice remains usable when persistent storage is blocked.
       }
       message = 'Esercizio completato. ' + mission.success;
-      renderExercises();
+      renderExerciseProgress();
     } else {
       message = mission.hint;
     }
@@ -337,7 +327,7 @@ function filterCards() {
 }
 searchInput.addEventListener('input', filterCards);
 categoryInput.addEventListener('change', filterCards);
-renderExercises();
+renderExerciseProgress();
 selectView();
 
 if ('serviceWorker' in navigator && window.isSecureContext) {

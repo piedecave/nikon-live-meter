@@ -25,7 +25,6 @@
       </div>
       <nav class="lab-nav" aria-label="Pratica fotografica">
         <a href="#laboratorio" aria-current="page">Laboratorio</a>
-        <a href="#esercizi">Esercizi</a>
         <a href="#schede">Schede</a>
         <a href="#confronto">Confronto</a>
       </nav>
@@ -35,9 +34,15 @@
       <section id="laboratorio" class="view">
         <h1>Laboratorio</h1>
         <p class="lead">Prova le impostazioni e osserva cosa cambia.</p>
-        <aside id="mission" class="mission" hidden>
-          <div><h2 id="mission-title"></h2><p id="mission-task"></p></div>
-          <button type="button" class="secondary" id="mission-cancel">Chiudi esercizio</button>
+        <div class="exercise-picker">
+          <label for="exercise-choice">Esercizio</label>
+          <select id="exercise-choice" aria-describedby="progress">
+            <option value="">Prova libera</option>
+          </select>
+          <span id="progress"></span>
+        </div>
+        <aside id="mission" class="mission" aria-live="polite" hidden>
+          <p id="mission-task"></p>
         </aside>
         <div class="lab-grid">
           <figure class="image-panel">
@@ -61,18 +66,11 @@
             <button type="button" class="text-button" id="camera-toggle">Usa fotocamera</button>
           </section>
         </div>
-        <p class="lab-caption" id="sim-caption">Il simulatore mostra come ISO, tempo e diaframma influenzano esposizione, movimento e profondità di campo.</p>
         <div class="message-area">
           <p id="lab-status" role="status" hidden></p>
           <a id="comparison-shortcut" href="#confronto" hidden>Apri confronto</a>
         </div>
-      </section>
-
-      <section id="esercizi" class="view" hidden>
-        <h1>Esercizi</h1>
-        <p class="lead">Scegli una prova, modifica le impostazioni e confronta il risultato.</p>
-        <p class="progress-label" id="progress"></p>
-        <div class="exercise-list" id="exercise-list"></div>
+        <p class="lab-caption" id="sim-caption">Il simulatore mostra come ISO, tempo e diaframma influenzano esposizione, movimento e profondità di campo.</p>
       </section>
 
       <section id="schede" class="view" hidden>

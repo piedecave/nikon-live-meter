@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'nikon-live-meter-';
-const CACHE = CACHE_PREFIX + 'v7-3-pratica';
+const CACHE = CACHE_PREFIX + 'v7-4-flussi';
 const ASSETS = [
   './', './index.html', './app.js', './navigation.js', './style.css',
   './guida.html', './manifest.webmanifest', './icon.svg',

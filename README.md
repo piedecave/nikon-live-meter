@@ -11,13 +11,13 @@ Seleziona **Pratica** dalla navigazione di Live Meter. Il laboratorio è disponi
 | Sezione | Cosa puoi fare |
 | --- | --- |
 | **Laboratorio** | Modifica ISO, tempo di posa, diaframma e fuoco su una scena di prova. L’EV relativo indica quanto cambia l’esposizione rispetto alle impostazioni iniziali della scena. |
-| **Esercizi** | Completa sei prove guidate su movimento, profondità di campo, ritratto, ISO e alte luci. Premi **Cattura prova** per ricevere un riscontro. |
+| **Esercizio** | Scegli una delle sei prove guidate nel Laboratorio. Leggi la consegna sotto il selettore e premi **Cattura prova** per ricevere un riscontro. Seleziona **Prova libera** per esercitarti senza consegna. |
 | **Schede** | Cerca per genere o tecnica in 36 schede in italiano. Ogni scheda propone impostazioni di partenza, una prova da fare sul campo e un collegamento alla fonte. Puoi aprire anche il PDF con indice cliccabile. |
 | **Confronto** | Affianca le ultime due prove della sessione. Per due scatti simulati, l’app evidenzia quali impostazioni sono cambiate. |
 
 ### Primo esercizio
 
-1. Apri **Esercizi → Congela il movimento** e cattura una prima prova alle impostazioni iniziali.
+1. In **Laboratorio**, seleziona **Congela il movimento** e cattura una prima prova alle impostazioni iniziali.
 2. Imposta **1/500 s**, **ISO 200** e **f/5,6**, poi premi di nuovo **Cattura prova**.
 3. Apri **Confronto**. Rispetto alla prima prova, il tempo è dimezzato e gli ISO sono raddoppiati. L’esposizione relativa rimane a **0 EV**.
 
@@ -25,9 +25,10 @@ Con **Usa fotocamera** puoi aggiungere al confronto un fotogramma reale. Il tele
 
 ## Live Meter e guida Nikon
 
-1. In **Live**, seleziona un preset e premi **Avvia fotocamera** per usare la misurazione tonale. Sono disponibili lettura Matrix, centrale e spot.
-2. In **Impostazioni**, regola la scena, i limiti ISO e le priorità di scatto. Per calibrare il riferimento EV, inserisci tempo, diaframma e ISO letti sulla Nikon per la stessa scena e premi **Calibra EV**. È disponibile anche la calibrazione guidata su tre scene.
-3. In **Guida U1–U3**, consulta ricette di scatto, tecniche e indicazioni per salvare i profili sulla fotocamera.
+1. In **Live**, scegli preset e scena per la stima EV. Apri **Parametri di scatto** per regolare diaframma, compensazione, limiti ISO e tempo minimo.
+2. Usa **Avvia fotocamera** per la lettura tonale. Nel menu **Zona di misura**, seleziona **Spot al tocco** e tocca l’anteprima. Usa **Istogramma e dettaglio EV** per il dettaglio della lettura e le esposizioni equivalenti.
+3. In **Calibrazione**, inserisci tempo, diaframma e ISO letti sulla Nikon per la stessa scena. Con un unico modulo puoi salvare una lettura singola o una delle tre scene guidate. La fotocamera resta attiva passando da Live a Calibrazione.
+4. In **Guida Nikon**, consulta ricette, tecniche, calcolo da lettura e profili U1–U3.
 
 I valori suggeriti sono punti di partenza da verificare sulla Nikon. La correzione tonale live è sperimentale, perché la fotocamera dell’iPhone regola automaticamente la luminosità del video. **Invia lettura a Scriptable** richiede lo script `Nikon Live Import`.
 
