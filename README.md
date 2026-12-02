@@ -4,6 +4,29 @@ Assistente fotografico per Nikon Z6 III, utilizzabile in Safari su iPhone e dal 
 
 [Abrire Live Meter](https://piedecave.github.io/nikon-live-meter/) · [Andare al laboratorio](https://piedecave.github.io/nikon-live-meter/pratica/) · [Aprire le 36 schede in PDF](https://piedecave.github.io/nikon-live-meter/pratica/assets/schede-fotografiche.pdf)
 
+## Live Meter
+
+1. Scegli un **Preset** e una **Scena per la stima EV**. In alto trovi subito tempo, diaframma e ISO suggeriti. Usa **Copia valori** per portarli negli appunti.
+2. Usa lo stesso pulsante per **Avvia fotocamera** e **Ferma fotocamera**. Per una misura puntuale, scegli **Spot al tocco** in **Zona di misura**, poi tocca il punto nell’anteprima. Con il video attivo puoi usare **Blocca lettura** per tenere fermi EV, tempo, diaframma e ISO.
+3. Apri **Parametri di scatto** per cambiare diaframma, limiti ISO, tempo minimo o compensazione. La compensazione parte da **0 EV**.
+4. Apri **Istogramma e dettaglio EV** per consultare i dati della lettura, le esposizioni equivalenti e il comando **Invia lettura a Scriptable**. Quest’ultimo richiede lo script `Nikon Live Import`.
+
+I valori suggeriti sono punti di partenza da verificare sulla Nikon. La correzione tonale live è sperimentale, perché l’iPhone regola automaticamente la luminosità del video.
+
+### Calibrazione
+
+Avvia la fotocamera in **Live** ed entra in **Calibrazione**. La fotocamera resta attiva mentre passi da una schermata all’altra.
+
+1. Inquadra la stessa scena con iPhone e Nikon. Sulla Nikon usa la modalità **M** con **ISO Auto disattivato**.
+2. Nel menu **Riferimento da salvare**, scegli **Lettura singola** oppure una scena guidata tra luminosa, intermedia e poco illuminata.
+3. Inserisci tempo, diaframma e ISO di uno scatto correttamente esposto, poi premi **Salva riferimento**. Con le scene guidate il selettore passa alla prossima scena mancante.
+
+Le calibrazioni già salvate restano disponibili nello stesso browser. Ogni riferimento è associato a sorgente video, zoom e zona di misura.
+
+### Guida Nikon
+
+Apri **Guida Nikon** per ricette, tecniche, calcolo da una lettura Nikon e profili U1–U3. Per la stima EV da scena e le esposizioni equivalenti, usa **Live**.
+
 ## Pratica di luce
 
 Seleziona **Pratica** dalla navigazione di Live Meter. Il laboratorio è disponibile senza accesso alla fotocamera e senza una Nikon collegata.
@@ -17,20 +40,11 @@ Seleziona **Pratica** dalla navigazione di Live Meter. Il laboratorio è disponi
 
 ### Primo esercizio
 
-1. In **Laboratorio**, seleziona **Congela il movimento** e cattura una prima prova alle impostazioni iniziali.
+1. In **Laboratorio**, apri il selettore **Esercizio**, scegli **Congela il movimento** e cattura una prima prova alle impostazioni iniziali.
 2. Imposta **1/500 s**, **ISO 200** e **f/5,6**, poi premi di nuovo **Cattura prova**.
 3. Apri **Confronto**. Rispetto alla prima prova, il tempo è dimezzato e gli ISO sono raddoppiati. L’esposizione relativa rimane a **0 EV**.
 
 Con **Usa fotocamera** puoi aggiungere al confronto un fotogramma reale. Il telefono gestisce l’esposizione dei fotogrammi. I controlli ISO, tempo, diaframma e fuoco operano sulla simulazione.
-
-## Live Meter e guida Nikon
-
-1. In **Live**, scegli preset e scena per la stima EV. Apri **Parametri di scatto** per regolare diaframma, compensazione, limiti ISO e tempo minimo.
-2. Usa **Avvia fotocamera** per la lettura tonale. Nel menu **Zona di misura**, seleziona **Spot al tocco** e tocca l’anteprima. Usa **Istogramma e dettaglio EV** per il dettaglio della lettura e le esposizioni equivalenti.
-3. In **Calibrazione**, inserisci tempo, diaframma e ISO letti sulla Nikon per la stessa scena. Con un unico modulo puoi salvare una lettura singola o una delle tre scene guidate. La fotocamera resta attiva passando da Live a Calibrazione.
-4. In **Guida Nikon**, consulta ricette, tecniche, calcolo da lettura e profili U1–U3.
-
-I valori suggeriti sono punti di partenza da verificare sulla Nikon. La correzione tonale live è sperimentale, perché la fotocamera dell’iPhone regola automaticamente la luminosità del video. **Invia lettura a Scriptable** richiede lo script `Nikon Live Import`.
 
 ## Safari, privacy e uso offline
 
