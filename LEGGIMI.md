@@ -6,6 +6,7 @@
 - `style.css`: grafica responsive
 - `guida.html`: ricette, tecniche e profili U1/U2/U3 recuperati dallo script originale
 - `manifest.webmanifest`, `sw.js`, `icon.svg`: funzionalità Progressive Web App
+- `pratica/`: simulatore, esercizi di esposizione, confronto e 36 schede consultabili anche in PDF
 
 ## Pubblicazione gratuita con GitHub Pages
 1. Accedi a GitHub e crea un repository, per esempio `nikon-live-meter`.
@@ -26,6 +27,16 @@ Da Terminale, nella cartella del progetto: `python3 -m http.server 8000`; poi ap
 3. Per calibrare, leggi sulla Nikon una terna tempo/f/ISO correttamente esposta con ISO Auto disattivato, inseriscila e premi **Calibra EV**. La taratura EV viene salvata localmente nel browser.
 4. La correzione tonale live è **facoltativa e sperimentale**. L'iPhone applica automaticamente esposizione/HDR: i pixel non permettono di determinare direttamente gli EV assoluti. Quando cambia molto la luce, ricalibra con la Nikon.
 5. Il pulsante **Invia lettura a Scriptable** richiede che sia presente uno script Scriptable intitolato esattamente `Nikon Live Import`, con supporto a `args.queryParameters`.
+
+## Laboratorio Pratica di luce
+
+1. Apri **Pratica** dalla navigazione di Live Meter.
+2. Cambia ISO, tempo, diaframma e fuoco nel simulatore. Verifica gli effetti nella scena e cattura due prove per confrontarle.
+3. In **Esercizi**, scegli una prova e cattura il risultato per ricevere un riscontro. Il completamento si conserva su quel browser.
+4. In **Schede**, cerca per genere o tecnica e apri il PDF dall'apposito pulsante.
+5. Con **Usa fotocamera** puoi confrontare anche fotogrammi reali. I controlli ISO, tempo, diaframma e fuoco operano nel simulatore. Le prove del confronto restano nella sessione e non vengono inviate a un server.
+
+Il laboratorio, la scena e il PDF vengono memorizzati per l'uso offline dopo l'attivazione del service worker. La scena del simulatore è originale e generata per l'app; le schede rimandano alle pagine di Camera Settings.
 
 ## Riservatezza e limiti
 - L'analisi dei fotogrammi viene eseguita localmente via canvas JavaScript; il progetto non contiene funzioni per caricare immagini su server.
