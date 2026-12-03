@@ -91,6 +91,38 @@ export const cards = [
     "category": "Paesaggio e natura"
   },
   {
+    "id": "luminarie",
+    "title": "Luminarie",
+    "category": "Poca luce e notte",
+    "original": true,
+    "goal": "Fotografa le luci di Madrid senza perdere il colore delle decorazioni. Nikon Z6 III + Nikkor Z 24–120 mm f/4 S.",
+    "mode": "M",
+    "aperture": "f/4",
+    "shutter": "1/125 s",
+    "iso": "Auto 100–12.800",
+    "setup": "A mano libera: VR attivo, NEF senza perdita, bilanciamento del bianco Auto. AF-S a punto singolo su un bordo contrastato per le decorazioni ferme; AF-C con rilevamento persone per chi cammina.",
+    "variants": [
+      [
+        "Via addobbata o facciata",
+        "24–35 mm, f/4, 1/60 s per una scena ferma. Torna a 1/125 s se vuoi persone nitide."
+      ],
+      [
+        "Ritratto con luci sfocate",
+        "50–85 mm, f/4, 1/160 s. Usa la luce di una vetrina sul viso, metti a fuoco sull’occhio e lascia le luminarie diversi metri dietro."
+      ],
+      [
+        "Persone in movimento o dettagli lontani",
+        "f/4, 1/250 s; usa 85–120 mm per isolare i dettagli. Il VR non ferma il movimento dei soggetti."
+      ],
+      [
+        "Luci a stella o scie con treppiede",
+        "M, f/8–f/11, ISO 100 fisso, 1–3 s come punto di partenza e autoscatto a 2 s."
+      ]
+    ],
+    "practice": "A Gran Vía parti da 24 mm, f/4 e 1/125 s. Scatta all’ora blu per mantenere dettaglio nel cielo e nei palazzi.",
+    "adjust": "Se le decorazioni diventano chiazze bianche e perdono colore, prova −2/3 EV (circa −0,7 EV) in M con ISO Auto. Controlla le alte luci e non schiarire la scena solo perché il cielo è scuro."
+  },
+  {
     "id": "blue-hour",
     "title": "Ora blu",
     "goal": "Bilancia il colore del cielo con le luci della città.",

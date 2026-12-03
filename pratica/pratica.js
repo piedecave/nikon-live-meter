@@ -291,14 +291,17 @@ function cardRow(card) {
   section.append(make('p', card.goal), settingList(card));
   for (const [label, wording] of [
     ['Messa a fuoco e preparazione', card.setup],
+    ...(card.variants || []),
     ['Prova sul campo', card.practice],
     ['Controlla e correggi', card.adjust],
   ]) section.append(make('h3', label), make('p', wording));
-  const sourceLink = make('a', 'Fonte: Camera Settings');
-  sourceLink.href = 'https://camerasettings.com/settings/' + card.id + '/';
-  sourceLink.target = '_blank';
-  sourceLink.rel = 'noopener';
-  section.append(sourceLink);
+  if (!card.original) {
+    const sourceLink = make('a', 'Fonte: Camera Settings');
+    sourceLink.href = 'https://camerasettings.com/settings/' + card.id + '/';
+    sourceLink.target = '_blank';
+    sourceLink.rel = 'noopener';
+    section.append(sourceLink);
+  }
   details.append(summary, section);
   return details;
 }
@@ -327,6 +330,16 @@ function filterCards() {
 }
 searchInput.addEventListener('input', filterCards);
 categoryInput.addEventListener('change', filterCards);
+
+const requestedCard = new URLSearchParams(location.search).get('scheda');
+if (location.hash === '#schede' && requestedCard) {
+  const match = indexed.find(item => item.card.id === requestedCard);
+  if (match) {
+    searchInput.value = match.card.title;
+    filterCards();
+    match.node.open = true;
+  }
+}
 renderExerciseProgress();
 selectView();
 

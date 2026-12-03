@@ -35,7 +35,7 @@ Seleziona **Pratica** dalla navigazione di Live Meter. Il laboratorio è disponi
 | --- | --- |
 | **Laboratorio** | Modifica ISO, tempo di posa, diaframma e fuoco su una scena di prova. L’EV relativo indica quanto cambia l’esposizione rispetto alle impostazioni iniziali della scena. |
 | **Esercizio** | Scegli una delle sei prove guidate nel Laboratorio. Leggi la consegna sotto il selettore e premi **Cattura prova** per ricevere un riscontro. Seleziona **Prova libera** per esercitarti senza consegna. |
-| **Schede** | Cerca per genere o tecnica in 36 schede in italiano. Ogni scheda propone impostazioni di partenza, una prova da fare sul campo e un collegamento alla fonte. Puoi aprire anche il PDF con indice cliccabile. |
+| **Schede** | Cerca per genere o tecnica in 37 schede in italiano, inclusa [Luminarie](https://piedecave.github.io/nikon-live-meter/pratica/?scheda=luminarie#schede). Il PDF con indice cliccabile raccoglie le 36 schede originali. |
 | **Confronto** | Affianca le ultime due prove della sessione. Per due scatti simulati, l’app evidenzia quali impostazioni sono cambiate. |
 
 ### Primo esercizio
@@ -67,7 +67,7 @@ Apri [localhost:8000](http://localhost:8000/). Il laboratorio è disponibile in 
 | --- | --- |
 | [`index.html`](index.html), [`app.js`](app.js) | Interfaccia e calcolo di Live Meter |
 | [`guida.html`](guida.html) | Ricette e profili Nikon |
-| [`pratica/`](pratica/) | Laboratorio, esercizi, 36 schede e PDF |
+| [`pratica/`](pratica/) | Laboratorio, esercizi, schede e PDF |
 | [`manifest.webmanifest`](manifest.webmanifest), [`sw.js`](sw.js) | Configurazione dell’app web e cache offline |
 
 Le schede rielaborano gli scenari di [Camera Settings](https://camerasettings.com/settings/). La scena del simulatore è un’immagine originale generata per l’app. Per ulteriori dettagli, consulta [LEGGIMI.md](LEGGIMI.md).
